@@ -5,6 +5,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Top Rated Buyer Guide</title>
+  <link rel="canonical" href="https://maxmoneysix-dev.github.io/jewel-live-funnel/" />
+  <meta name="description" content="Compare buyer guides and product features across skincare, drinkware, kitchen appliances, and more." />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -71,17 +73,18 @@
     </div>
   </footer>
 
+  <script src="/jewel-live-funnel/assets/site.js?v=1f3e1175ecec"></script>
   <script>
     // =====================================================================
     // SWAP ONLY THIS OBJECT TO CHANGE NICHE, COLORS AND PRODUCTS
     // (plus an optional SAFE remote overlay below — never the compliance bits)
     // =====================================================================
-    const CONFIG = {"affiliateTag":"","nicheName":"Trending High-Attention Amazon Finds","theme":{"primary":"#0f172a","accent":"#f59e0b","bg":"#f1f5f9","text":"#0f172a"},"hero":{"headline":"The Products Getting the Most Attention Right Now","subheadline":"These are the items drawing the biggest buzz across short-form video and buyer search — compare the top contenders before you buy."},"quiz":{"question":"Step 1: Pick the kind of find you want","options":[{"label":"Show All Trending Picks","filter":"all"},{"label":"Skin, Beauty & Personal Care","filter":"beauty"},{"label":"Home, Drinkware & Lifestyle","filter":"lifestyle"}]},"layout":"cards","products":[{"badge":"TOP SKINCARE BUZZ PICK","name":"Mighty Patch Original (36ct)","filter":"beauty","icon":"star","imageUrl":"","safeImageUrl":"","specs":"Hydrocolloid spot patches · 36 count · no benzoyl peroxide or salicylic acid","pros":["Pulls fluid from a red, swollen pimple while you sleep","No harsh actives, so it stays gentle on sensitive skin","Covers the spot so you stop picking and making it worse"],"asin":"B074PVTPBW"},{"badge":"TOP DRINKWARE BUZZ PICK","name":"Ninja SLUSHi FS301 Professional Frozen Drink Maker","filter":"lifestyle","icon":"cup","imageUrl":"","safeImageUrl":"","specs":"Turns nearly any sugary drink into a slushie · 64oz batch · presets included","pros":["One machine makes slushies, frappes, milkshakes and frozen juice","Big 64oz batches are enough for a family or a small gathering","Preset temps take the guesswork out of every drink you make"],"asin":"B0D2LZYQ2M"},{"badge":"TOP GIFT-LIKE BUZZ PICK","name":"Owala FreeSip 24oz Insulated Stainless Steel Bottle","filter":"lifestyle","icon":"drop","imageUrl":"","safeImageUrl":"","specs":"FreeSip lid with straw sip and chug opening · insulated stainless · keeps drinks cold","pros":["One lid gives you a straw sip and a chug opening, so it works for how you actually drink","Insulated stainless body keeps ice in longer through a long day","Widely loved by buyers who use their bottle every single day"],"asin":"B0BZYCJK89"}]};
+    const CONFIG = {"nicheName":"Trending High-Attention Amazon Finds","theme":{"primary":"#0f172a","accent":"#f59e0b","bg":"#f1f5f9","text":"#0f172a"},"hero":{"headline":"The Products Getting the Most Attention Right Now","subheadline":"These are the items drawing the biggest buzz across short-form video and buyer search — compare the top contenders before you buy."},"quiz":{"question":"Step 1: Pick the kind of find you want","options":[{"label":"Show All Trending Picks","filter":"all"},{"label":"Skin, Beauty & Personal Care","filter":"beauty"},{"label":"Home, Drinkware & Lifestyle","filter":"lifestyle"}]},"layout":"cards","products":[{"badge":"TOP SKINCARE BUZZ PICK","name":"Mighty Patch Original (36ct)","filter":"beauty","icon":"star","imageUrl":"","safeImageUrl":"","specs":"Hydrocolloid spot patches · 36 count · no benzoyl peroxide or salicylic acid","pros":["Pulls fluid from a red, swollen pimple while you sleep","No harsh actives, so it stays gentle on sensitive skin","Covers the spot so you stop picking and making it worse"],"asin":"B074PVTPBW"},{"badge":"TOP DRINKWARE BUZZ PICK","name":"Ninja SLUSHi FS301 Professional Frozen Drink Maker","filter":"lifestyle","icon":"cup","imageUrl":"","safeImageUrl":"","specs":"Turns nearly any sugary drink into a slushie · 64oz batch · presets included","pros":["One machine makes slushies, frappes, milkshakes and frozen juice","Big 64oz batches are enough for a family or a small gathering","Preset temps take the guesswork out of every drink you make"],"asin":"B0D2LZYQ2M"},{"badge":"TOP GIFT-LIKE BUZZ PICK","name":"Owala FreeSip 24oz Insulated Stainless Steel Bottle","filter":"lifestyle","icon":"drop","imageUrl":"","safeImageUrl":"","specs":"FreeSip lid with straw sip and chug opening · insulated stainless · keeps drinks cold","pros":["One lid gives you a straw sip and a chug opening, so it works for how you actually drink","Insulated stainless body keeps ice in longer through a long day","Widely loved by buyers who use their bottle every single day"],"asin":"B0BZYCJK89"}]};
 
     // =====================================================================
     // SAFE REMOTE OVERLAY (optional). Touches ONLY these fields:
     //   hero.headline, hero.subheadline, quiz.framing, cardOrder, badges, theme.accent
-    // Does NOT touch: affiliateTag, asin, imageUrl, link builder, banned-host block,
+    // Does NOT touch: asin, imageUrl, link builder, banned-host block,
     // disclosure elements, quiz option set, pros, specs.
     // =====================================================================
     let SAFE_REMOTE_OVERLAY = null;
@@ -97,40 +100,14 @@
     //   * No dollar signs / static prices anywhere in rendered output.
     //   * No raw Amazon image hosts (media-amazon.com, ssl-images-amazon.com,
     //     images-na.ssl-images-amazon.com) in any src/href.
-    //   * Every Amazon outbound link is the canonical tagged form:
-    //       https://www.amazon.com/dp/{ASIN}/?tag=maxmoneysix-20
-    //     opened directly, rel="nofollow sponsored noopener".
+    //   * Amazon links use direct, untagged product URLs during pre-monetization.
     //   * No Amazon star ratings / customer review text typed into content.
     //   * Destination-clear buttons ("Check Current Price on Amazon").
     //   * Disclosure is permanent and visible (sticky top bar + footer).
     // =====================================================================
 
-    // Small first-party event bus. Sends only placement-level / variant-level /
-    // config-level events. NEVER writes a per-visitor Amazon sub-tag into an Amazon link.
-    const ANALYTICS = {
-      schema: 1,
-      fire: function (event) {
-        event.schema = 1;
-        event.source = event.source || "page";
-        event.ts = new Date().toISOString();
-        if (typeof window !== "undefined" && window.ANALYTICS_ENDPOINT) {
-          try {
-            var payload = JSON.stringify(event);
-            if (navigator.sendBeacon) {
-              navigator.sendBeacon(window.ANALYTICS_ENDPOINT, new Blob([payload], { type: "application/json" }));
-            } else {
-              var x = new XMLHttpRequest();
-              x.open("POST", window.ANALYTICS_ENDPOINT, true);
-              x.setRequestHeader("Content-Type", "application/json");
-              x.send(payload);
-            }
-          } catch (e) { /* best-effort only; never break the page */ }
-        }
-      }
-    };
-
-    // --- Compliance assertions (run once on load; throw on violation) ---
-    (function assertCompliance() {
+    // Verify the rendered home page, including links added dynamically.
+    function assertCompliance() {
       var violations = [];
 
       // Rule 1: no dollar sign anywhere in rendered page text.
@@ -149,24 +126,19 @@
         }
       }
 
-      // Rule 5 (link form spot-check): every outbound amazon.com link must be the
-      // canonical tagged form with the current affiliate tag.
-      var tag = CONFIG.affiliateTag;
+      // Rule 5: the rendered page may offer only direct, untagged Amazon URLs.
       var amazonLinks = document.querySelectorAll('a[href*="amazon.com"]');
       for (var j = 0; j < amazonLinks.length; j++) {
         var href = amazonLinks[j].getAttribute("href") || "";
-        var linkRegex = tag
-          ? new RegExp("^https?://www\.amazon\.com/dp/[A-Z0-9]{5,10}/\?tag=" + tag + "$")
-          : new RegExp("^https?://www\.amazon\.com/dp/[A-Z0-9]{5,10}/$");
-        if (!linkRegex.test(href)) {
-          violations.push("RULE BREAK: an amazon.com outbound link is not the canonical tagged form: " + href);
+        if (!/^https:\/\/www\.amazon\.com\/dp\/[A-Z0-9]{10}\/$/.test(href)) {
+          violations.push("RULE BREAK: Amazon link must be a direct, untagged product URL.");
         }
       }
 
       if (violations.length > 0) {
         var msg = "Amazon compliance assertion failed:\n" + violations.join("\n");
         // Emit compliance-fail event so the pipeline can observe it remotely, then throw.
-        ANALYTICS.fire({
+        window.ANALYTICS.fire({
           source: "audit",
           action: "compliance-fail",
           page: "top-rated-buyer-guide",
@@ -177,13 +149,13 @@
       }
 
       // Compliance pass — observable by the pipeline.
-      ANALYTICS.fire({
+      window.ANALYTICS.fire({
         source: "audit",
         action: "compliance-pass",
         page: "top-rated-buyer-guide",
         configId: fingerprint()
       });
-    })();
+    }
 
     const SAFE_ICONS = {
       bolt: '<svg class="w-12 h-12 mx-auto text-amber-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>',
@@ -265,6 +237,13 @@
         btn.addEventListener("click", function () {
           setActiveButton(btn);
           renderProducts(btn.dataset.filter);
+          window.ANALYTICS.fire({
+            source: "quiz",
+            action: "quiz-filter",
+            page: location.pathname,
+            configId: CONFIG_ID,
+            detail: { filter: btn.dataset.filter }
+          });
         });
       });
     }
@@ -284,13 +263,7 @@
       var filtered = filter === "all" ? list : list.filter(function (p) { return p.filter === filter; });
 
       container.innerHTML = filtered.map(function (p) {
-        // Hardcoded compliant Amazon link builder — NEVER remotely overrideable.
-        // Canonical tagged Amazon link form (matches compliance engine section B):
-        //   https://www.amazon.com/dp/{ASIN}/?tag=maxmoneysix-20
         var amazonUrl = "https://www.amazon.com/dp/" + encodeURIComponent(p.asin) + "/";
-        if (CONFIG.affiliateTag) {
-          amazonUrl = amazonUrl + "?tag=" + encodeURIComponent(CONFIG.affiliateTag);
-        }
 
         // CTA copy may be overridden by the safe overlay only (must stay destination-clear / compliant).
         var ctaCopy = (SAFE_REMOTE_OVERLAY && SAFE_REMOTE_OVERLAY.cta && SAFE_REMOTE_OVERLAY.cta.copy) || "Check Current Price on Amazon \u2794";
@@ -299,9 +272,6 @@
         var prosHtml = p.pros.map(function (pro) {
           return '<li class="flex items-start gap-2 text-sm text-gray-700"><span class="text-emerald-600 font-bold">\u2713</span><span>' + esc(pro) + '</span></li>';
         }).join("");
-
-        // Fire card-reach when this card is rendered into the DOM (interaction proxy).
-        var cardIndex = ANALYTICS._cardIndex = (ANALYTICS._cardIndex || 0) + 1;
 
         return '<article class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5 sm:p-6">' +
           '<div class="flex flex-col sm:flex-row gap-5 items-center sm:items-start">' +
@@ -322,46 +292,13 @@
           '</div>' +
         '</article>';
       }).join("");
-
-      // Fire page-view + card-reach events after render.
-      ANALYTICS.fire({
-        source: "page",
-        action: "view",
-        page: "top-rated-buyer-guide",
-        configId: CONFIG_ID,
-        variant: (SAFE_REMOTE_OVERLAY && SAFE_REMOTE_OVERLAY.experiment && SAFE_REMOTE_OVERLAY.experiment.variant) || "control",
-        detail: {
-          cardCount: filtered.length,
-          quizFilterShown: filter,
-          headline: document.getElementById("hero-headline").textContent,
-          subheadline: document.getElementById("hero-subheadline").textContent
-        }
-      });
-
-      // Attach CTA click handler (placement-level; no per-visitor Amazon sub-tag).
-      container.querySelectorAll("a[data-cta-for-asin]").forEach(function (link) {
-        link.addEventListener("click", function (e) {
-          ANALYTICS.fire({
-            source: "cta",
-            action: "cta-click",
-            page: "top-rated-buyer-guide",
-            configId: CONFIG_ID,
-            variant: (SAFE_REMOTE_OVERLAY && SAFE_REMOTE_OVERLAY.experiment && SAFE_REMOTE_OVERLAY.experiment.variant) || "control",
-            asin: link.getAttribute("data-cta-for-asin"),
-            placementId: link.getAttribute("data-cta-placement"),
-            detail: {
-              headline: document.getElementById("hero-headline").textContent,
-              ctaCopy: link.textContent
-            }
-          });
-        });
-      });
     }
 
     applyThemeAndOverlay();
     renderQuiz();
     renderProducts("all");
+    assertCompliance();
   </script>
-<script src="/jewel-live-funnel/assets/max-advisor.js"></script>
+<script src="/jewel-live-funnel/assets/max-advisor.js?v=3d4b953dfe74"></script>
 </body>
 </html>

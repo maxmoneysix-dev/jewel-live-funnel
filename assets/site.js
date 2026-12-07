@@ -1,6 +1,15 @@
+function minimizeAnalyticsEvent(event) {
+  if (event.source === 'chat' && event.action === 'chat-unanswered') {
+    var lang = event.detail && event.detail.lang;
+    return { ...event, detail: { lang: lang === 'es' ? 'es' : 'en' } };
+  }
+  return event;
+}
+
 window.ANALYTICS = window.ANALYTICS || {
   schema: 1,
-  fire: function (event) {
+  fire: function (data) {
+    var event = minimizeAnalyticsEvent(data);
     event.schema = 1;
     event.source = event.source || 'page';
     event.ts = new Date().toISOString();
@@ -12,7 +21,8 @@ window.ANALYTICS = window.ANALYTICS || {
       } catch (e) {}
     }
     try {
-      var q = JSON.parse(localStorage.getItem('max-analytics-queue') || '[]');
+      var stored = JSON.parse(localStorage.getItem('max-analytics-queue') || '[]');
+      var q = Array.isArray(stored) ? stored.filter(Boolean).map(minimizeAnalyticsEvent) : [];
       q.push(event);
       if (q.length > 500) q.splice(0, q.length - 500);
       localStorage.setItem('max-analytics-queue', JSON.stringify(q));
@@ -20,12 +30,21 @@ window.ANALYTICS = window.ANALYTICS || {
   }
 };
 document.addEventListener('DOMContentLoaded', function () {
-  window.ANALYTICS.fire({ source: 'page', action: 'view', page: location.pathname, configId: 'site' });
-  document.querySelectorAll('a[data-cta-for-asin]').forEach(function (link) {
-    link.addEventListener('click', function () {
-      window.ANALYTICS.fire({ source: 'cta', action: 'cta-click', page: location.pathname, asin: link.getAttribute('data-cta-for-asin'), placementId: link.getAttribute('data-cta-placement') });
+  window.ANALYTICS.fire({ source: 'page', action: 'view', page: location.pathname, configId: window.CONFIG_ID || 'site' });
+  document.addEventListener('click', function (event) {
+    if (!(event.target instanceof Element)) return;
+    var link = event.target.closest('a[data-cta-for-asin]');
+    if (!link) return;
+    window.ANALYTICS.fire({
+      source: 'cta',
+      action: 'cta-click',
+      page: location.pathname,
+      asin: link.getAttribute('data-cta-for-asin'),
+      placementId: link.getAttribute('data-cta-placement'),
+      configId: link.getAttribute('data-config-id') || window.CONFIG_ID || 'site'
     });
   });
+  if (window.CONFIG_ID) return;
   try {
     fetch('/jewel-live-funnel/api/overlay.json', { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
