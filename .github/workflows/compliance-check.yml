@@ -1,6 +1,9 @@
 name: Daily compliance check
 on:
   push:
+    branches: [main]
+  pull_request:
+    branches: [main]
   schedule:
     - cron: "0 6 * * *"
 jobs:
@@ -11,22 +14,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Scan HTML for compliance
-        run: |
-          node - <<'NODE'
-          const fs=require('fs');const path=require('path');
-          const banned=/media-amazon\.com|ssl-images-amazon\.com|images-na\.ssl-images-amazon\.com/i;
-          let files=[];function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,e.name); if(e.isDirectory()) walk(p); else if(e.name.endsWith('.html')) files.push(p);} } walk('.');
-          let bad=0;
-          for(const f of files){
-            const s=fs.readFileSync(f,'utf8');
-            const noScript=s.replace(/<script[\s\S]*?<\/script>/gi,'');
-            const errs=[];
-            if(noScript.includes('$')) errs.push('dollar-sign');
-            if(banned.test(noScript)) errs.push('banned-image-host');
-            if(!s.includes('As an Amazon Associate I earn from qualifying purchases.')) errs.push('missing-disclosure');
-            if(errs.length){console.log('FAIL',f,errs);bad++;}
-          }
-          console.log('Checked',files.length,'HTML files; failures:',bad);
-          if(bad) process.exit(1);
-          NODE
+      - name: Check pre-monetization release
+        run: node .github/scripts/check-release.mjs
