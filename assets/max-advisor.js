@@ -200,6 +200,9 @@
       panel.classList.toggle('open', open);
       fab.setAttribute('aria-expanded', String(open));
       (open ? panel.querySelector('#max-input') : fab).focus();
+      if (open && window.ANALYTICS) {
+        window.ANALYTICS.fire({ source: 'chat', action: 'advisor-open', page: location.pathname });
+      }
     }
     panel.querySelector('#max-close').addEventListener('click', () => setOpen(false));
     panel.addEventListener('keydown', event => { if (event.key === 'Escape') setOpen(false); });
