@@ -12,6 +12,6 @@ Keep direct Amazon product links untagged. MAX links to JEWEL product guides. Be
 
 ## Measurement and release
 
-Use the shared analytics bus in `assets/site.js` for page views, quiz events, and outbound clicks. Keep messages typed into MAX out of analytics payloads and browser storage. Configure a receiver only after its hosting, privacy controls, test event delivery, and deduplication have been verified. Use Associates reports for Amazon sales and revenue.
+Use the shared analytics bus in `assets/site.js`. Cloud collection starts only after the visitor opts in. Send event types, the page path, and approved product or placement codes. Keep visitor identifiers, URL queries, and messages typed into MAX out of cloud analytics. Use isolated test data to validate the collector and keep test events out of production. Use Associates reports for Amazon sales and revenue.
 
 Review and test changes on a branch before merging to `main`. Confirm the deployed commit and public behavior after merging. Record the prior production SHA so the release can be reverted.
