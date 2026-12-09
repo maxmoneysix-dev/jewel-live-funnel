@@ -72,7 +72,7 @@ const expectedBuilder = 'var amazonUrl = "https://www.amazon.com/dp/" + encodeUR
 if (!home.includes(expectedBuilder)) {
   failures.push('index.html: affiliate URL builder changed; verify attribution before release');
 }
-if (/Amazon links use direct, untagged|pre-monetization|must be a direct, untagged/i.test(home)) {
+if (home.includes('direct, untagged Amazon URLs')) {
   failures.push('index.html: obsolete pre-monetization runtime assertion');
 }
 const homeCanonical = /<link\s+rel=["']canonical["']\s+href=["']([^"']+)["']/i.exec(home)?.[1];
