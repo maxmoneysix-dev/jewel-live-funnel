@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -84,6 +84,12 @@ if (urls.length === 0 || urls.some((url) => !url.startsWith(origin))) {
   failures.push('sitemap.xml: expected only URLs on the published JEWEL path');
 }
 if (new Set(urls).size !== urls.length) failures.push('sitemap.xml: duplicate page URL');
+for (const url of urls) {
+  const pathname = new URL(url).pathname;
+  let rel = pathname.replace(/^\/jewel-live-funnel\/?/, '');
+  if (rel === '' || rel.endsWith('/')) rel += 'index.html';
+  if (!existsSync(join(root, rel))) failures.push(`sitemap.xml: referenced file does not exist: ${rel}`);
+}
 
 for (const failure of failures) console.error(failure);
 console.log(`Checked ${fileCount} public files and ${urls.length} sitemap entries. Failures: ${failures.length}.`);
