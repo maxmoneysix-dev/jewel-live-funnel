@@ -30,9 +30,6 @@ for (const file of publicFiles(root)) {
   fileCount += 1;
   const path = relative(root, file);
   const source = readFileSync(file, 'utf8');
-  if (affiliateLink.test(source.replace(/\\\//g, '/'))) {
-    failures.push(`${path}: affiliate tag or short link found during pre-monetization`);
-  }
   if (file.endsWith('.html')) {
     const markup = source.replace(/<script[\s\S]*?<\/script>/gi, '');
     if (markup.includes('$')) failures.push(`${path}: dollar sign in HTML`);

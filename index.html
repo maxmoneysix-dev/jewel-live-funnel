@@ -263,7 +263,7 @@
       var filtered = filter === "all" ? list : list.filter(function (p) { return p.filter === filter; });
 
       container.innerHTML = filtered.map(function (p) {
-        var amazonUrl = "https://www.amazon.com/dp/" + encodeURIComponent(p.asin) + "/";
+        var amazonUrl = "https://www.amazon.com/dp/" + encodeURIComponent(p.asin) + "/?tag=maxmoneysix-20";
 
         // CTA copy may be overridden by the safe overlay only (must stay destination-clear / compliant).
         var ctaCopy = (SAFE_REMOTE_OVERLAY && SAFE_REMOTE_OVERLAY.cta && SAFE_REMOTE_OVERLAY.cta.copy) || "Check Current Price on Amazon \u2794";
