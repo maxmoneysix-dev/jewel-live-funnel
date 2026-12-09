@@ -100,7 +100,7 @@
     //   * No dollar signs / static prices anywhere in rendered output.
     //   * No raw Amazon image hosts (media-amazon.com, ssl-images-amazon.com,
     //     images-na.ssl-images-amazon.com) in any src/href.
-    //   * Amazon links use direct, untagged product URLs during pre-monetization.
+    //   * Amazon product links require the authorized affiliate tracking ID.
     //   * No Amazon star ratings / customer review text typed into content.
     //   * Destination-clear buttons ("Check Current Price on Amazon").
     //   * Disclosure is permanent and visible (sticky top bar + footer).
@@ -126,12 +126,12 @@
         }
       }
 
-      // Rule 5: the rendered page may offer only direct, untagged Amazon URLs.
+      // Rule 5: require direct Amazon product URLs with the authorized tag.
       var amazonLinks = document.querySelectorAll('a[href*="amazon.com"]');
       for (var j = 0; j < amazonLinks.length; j++) {
         var href = amazonLinks[j].getAttribute("href") || "";
-        if (!/^https:\/\/www\.amazon\.com\/dp\/[A-Z0-9]{10}\/$/.test(href)) {
-          violations.push("RULE BREAK: Amazon link must be a direct, untagged product URL.");
+        if (!/^https:\/\/www\.amazon\.com\/dp\/[A-Z0-9]{10}\/?\?tag=maxmoneysix-20$/.test(href)) {
+          violations.push("RULE BREAK: Amazon product URL requires the authorized affiliate tag.");
         }
       }
 

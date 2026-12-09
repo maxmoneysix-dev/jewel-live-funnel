@@ -7,7 +7,22 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const origin = 'https://maxmoneysix-dev.github.io/jewel-live-funnel/';
 const disclosure = 'As an Amazon Associate I earn from qualifying purchases.';
 const bannedMedia = /media-amazon\.com|ssl-images-amazon\.com|images-na\.ssl-images-amazon\.com/i;
-const affiliateLink = /(?:[?&]|&amp;)tag\s*=|\b(?:amzn\.to|amzn\.eu|a\.co)\//i;
+const affiliateTag = 'maxmoneysix-20';
+function validAffiliateUrl(value) {
+  try {
+    const url = new URL(value.replace(/&amp;/gi, '&'));
+    const tags = url.searchParams.getAll('tag');
+    return url.protocol === 'https:' &&
+      url.hostname === 'www.amazon.com' &&
+      !url.username && !url.password && !url.port &&
+      /^\/dp\/[A-Z0-9]{10}\/?$/.test(url.pathname) &&
+      tags.length === 1 && tags[0] === affiliateTag &&
+      [...url.searchParams.keys()].length === 1 &&
+      !url.hash;
+  } catch {
+    return false;
+  }
+}
 const failures = [];
 const assetNames = ['site.js', 'max-advisor.js'];
 const assetVersions = new Map(assetNames.map((name) => {
@@ -35,6 +50,14 @@ for (const file of publicFiles(root)) {
     if (markup.includes('$')) failures.push(`${path}: dollar sign in HTML`);
     if (bannedMedia.test(markup)) failures.push(`${path}: banned image host in HTML`);
     if (!markup.includes(disclosure)) failures.push(`${path}: missing site-wide disclosure`);
+    for (const match of markup.matchAll(/\bhref\s*=\s*["']([^"']+)["']/gi)) {
+      const href = match[1];
+      if (/(?:amazon\.com|amzn\.to|amzn\.eu|a\.co\/)/i.test(href)) {
+        if (!validAffiliateUrl(href)) {
+          failures.push(`${path}: unverified Amazon destination: ${href}`);
+        }
+      }
+    }
     for (const match of source.matchAll(/<script\s+src=["']\/jewel-live-funnel\/assets\/(site\.js|max-advisor\.js)(?:\?v=([^"']+))?["']/gi)) {
       const expected = assetVersions.get(match[1]);
       if (match[2] !== expected) {
@@ -45,6 +68,13 @@ for (const file of publicFiles(root)) {
 }
 
 const home = readFileSync(join(root, 'index.html'), 'utf8');
+const expectedBuilder = 'var amazonUrl = "https://www.amazon.com/dp/" + encodeURIComponent(p.asin) + "/?tag=maxmoneysix-20";';
+if (!home.includes(expectedBuilder)) {
+  failures.push('index.html: affiliate URL builder changed; verify attribution before release');
+}
+if (/Amazon links use direct, untagged|pre-monetization|must be a direct, untagged/i.test(home)) {
+  failures.push('index.html: obsolete pre-monetization runtime assertion');
+}
 const homeCanonical = /<link\s+rel=["']canonical["']\s+href=["']([^"']+)["']/i.exec(home)?.[1];
 if (homeCanonical !== origin) failures.push('index.html: missing or incorrect homepage canonical URL');
 
